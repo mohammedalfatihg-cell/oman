@@ -1,0 +1,675 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EXTRA TIME — Control Panel</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&family=Orbitron:wght@700;900&display=swap" rel="stylesheet">
+<script src="questions.js"></script>
+<style>
+  :root {
+    --bg:      #0A0E1A;
+    --card:    #111827;
+    --border:  #1E2A40;
+    --blue:    #1B2CC1;
+    --orange:  #FF6B00;
+    --p1:      #FF6B35;
+    --p2:      #00D4FF;
+    --green:   #00FF88;
+    --red:     #FF2D55;
+    --white:   #FFFFFF;
+    --muted:   rgba(255,255,255,0.4);
+    --gold:    #FFD700;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    background: var(--bg);
+    color: var(--white);
+    font-family: 'Cairo', sans-serif;
+    min-height: 100vh;
+    padding: 16px;
+  }
+
+  /* Header */
+  .header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px 20px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    margin-bottom: 16px;
+  }
+  .header-title {
+    font-family: 'Orbitron', monospace;
+    font-size: 22px;
+    font-weight: 900;
+    color: var(--white);
+    letter-spacing: 3px;
+  }
+  .header-sub {
+    font-size: 13px;
+    color: var(--muted);
+    text-align: right;
+  }
+  .ws-status {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-family: 'Orbitron', monospace;
+    font-size: 11px;
+    letter-spacing: 2px;
+  }
+  .ws-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--red);
+    transition: background 0.3s;
+  }
+  .ws-dot.connected { background: var(--green); box-shadow: 0 0 8px var(--green); }
+
+  /* Grid layout */
+  .grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+    margin-bottom: 14px;
+  }
+  .grid-3 {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 14px;
+    margin-bottom: 14px;
+  }
+  .full { grid-column: 1 / -1; }
+
+  /* Cards */
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px;
+  }
+  .card-title {
+    font-family: 'Orbitron', monospace;
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .card-title::before {
+    content: '';
+    display: block;
+    width: 3px;
+    height: 14px;
+    background: var(--orange);
+    border-radius: 2px;
+  }
+
+  /* Buttons */
+  .btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-family: 'Orbitron', monospace;
+    font-weight: 700;
+    letter-spacing: 1px;
+    transition: all 0.15s ease;
+    padding: 0 16px;
+    height: 52px;
+    font-size: 12px;
+    width: 100%;
+    text-transform: uppercase;
+  }
+  .btn:active { transform: scale(0.96); }
+
+  .btn-blue   { background: var(--blue);   color: white; }
+  .btn-orange { background: var(--orange); color: white; }
+  .btn-green  { background: var(--green);  color: black; }
+  .btn-red    { background: var(--red);    color: white; }
+  .btn-p1     { background: var(--p1);     color: white; }
+  .btn-p2     { background: var(--p2);     color: black; }
+  .btn-gold   { background: var(--gold);   color: black; }
+  .btn-dark   { background: rgba(255,255,255,0.07); color: white; border: 1px solid var(--border); }
+  .btn-ghost  { background: transparent; color: var(--muted); border: 1px solid var(--border); }
+
+  .btn:hover { filter: brightness(1.15); }
+
+  .btn-xl {
+    height: 68px;
+    font-size: 14px;
+    letter-spacing: 2px;
+  }
+
+  .btn-sm {
+    height: 40px;
+    font-size: 11px;
+  }
+
+  /* Keyboard shortcut badge */
+  .kbd {
+    background: rgba(255,255,255,0.15);
+    border-radius: 4px;
+    padding: 2px 6px;
+    font-size: 10px;
+    font-family: monospace;
+  }
+
+  /* Score display */
+  .score-display {
+    display: grid;
+    grid-template-columns: 1fr 60px 1fr;
+    align-items: center;
+    gap: 12px;
+  }
+  .score-box {
+    border-radius: 10px;
+    padding: 16px;
+    text-align: center;
+  }
+  .score-box.p1 { background: rgba(255,107,53,0.12); border: 1px solid rgba(255,107,53,0.3); }
+  .score-box.p2 { background: rgba(0,212,255,0.12);  border: 1px solid rgba(0,212,255,0.3); }
+  .score-name { font-size: 14px; font-weight: 700; color: var(--muted); margin-bottom: 4px; }
+  .score-num  {
+    font-family: 'Orbitron', monospace;
+    font-size: 48px;
+    font-weight: 900;
+  }
+  .score-box.p1 .score-num { color: var(--p1); }
+  .score-box.p2 .score-num { color: var(--p2); }
+  .vs-mid { font-family: 'Orbitron', monospace; font-size: 20px; color: var(--orange); text-align: center; }
+
+  /* Current question preview */
+  .q-preview {
+    background: rgba(27,44,193,0.1);
+    border: 1px solid rgba(27,44,193,0.3);
+    border-radius: 10px;
+    padding: 16px;
+    margin-bottom: 12px;
+  }
+  .q-preview-num  { font-family: 'Orbitron', monospace; font-size: 11px; color: var(--orange); letter-spacing: 2px; margin-bottom: 6px; }
+  .q-preview-text { font-size: 18px; font-weight: 700; line-height: 1.5; }
+  .q-preview-ans  { font-size: 13px; color: var(--muted); margin-top: 8px; }
+  .q-preview-ans span { color: var(--green); font-weight: 700; }
+
+  /* Timer display */
+  .timer-big {
+    font-family: 'Orbitron', monospace;
+    font-size: 64px;
+    font-weight: 900;
+    text-align: center;
+    color: var(--white);
+    line-height: 1;
+    margin-bottom: 12px;
+  }
+  .timer-big.warning { color: var(--orange); }
+  .timer-big.danger  { color: var(--red); }
+
+  /* Question list */
+  .q-list { max-height: 320px; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; }
+  .q-list::-webkit-scrollbar { width: 4px; }
+  .q-list::-webkit-scrollbar-track { background: transparent; }
+  .q-list::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+  .q-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    cursor: pointer;
+    transition: all 0.15s;
+    font-size: 14px;
+  }
+  .q-item:hover { background: rgba(255,255,255,0.05); }
+  .q-item.active { background: rgba(27,44,193,0.2); border-color: var(--blue); }
+  .q-item.done { opacity: 0.4; }
+  .q-item-num {
+    font-family: 'Orbitron', monospace;
+    font-size: 11px;
+    color: var(--muted);
+    min-width: 24px;
+  }
+  .q-item.active .q-item-num { color: var(--orange); }
+  .q-item-text { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .q-item-final { font-size: 10px; color: var(--orange); }
+
+  /* Divider */
+  hr { border: none; border-top: 1px solid var(--border); margin: 4px 0; }
+
+  /* Status bar */
+  .status-bar {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .status-phase {
+    font-family: 'Orbitron', monospace;
+    font-size: 12px;
+    color: var(--orange);
+    letter-spacing: 2px;
+  }
+
+  /* Note box */
+  .note {
+    background: rgba(255,107,0,0.08);
+    border: 1px solid rgba(255,107,0,0.2);
+    border-radius: 8px;
+    padding: 10px 14px;
+    font-size: 12px;
+    color: rgba(255,255,255,0.6);
+    line-height: 1.7;
+    margin-top: 8px;
+  }
+
+  /* Manual score buttons */
+  .score-adj {
+    display: flex;
+    gap: 6px;
+    margin-top: 8px;
+  }
+
+  /* Responsive for Stream Deck control on laptop */
+  @media (max-width: 1024px) {
+    body { padding: 10px; }
+    .grid { grid-template-columns: 1fr; }
+    .grid-3 { grid-template-columns: 1fr 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Header -->
+<div class="header">
+  <div>
+    <div class="header-title">⚡ CONTROL PANEL</div>
+    <div style="font-size:12px; color:var(--muted); margin-top:4px;">EXTRA TIME — الوقت الإضافي</div>
+  </div>
+  <div class="ws-status">
+    <div class="ws-dot" id="ws-dot"></div>
+    <span id="ws-label">OFFLINE</span>
+  </div>
+  <div class="header-sub">
+    Omantel | عمانتل<br>
+    <span style="font-size:11px">لوحة تحكم المشغّل</span>
+  </div>
+</div>
+
+<div class="grid">
+  <!-- Left Column -->
+  <div style="display:flex; flex-direction:column; gap:14px;">
+
+    <!-- PHASES -->
+    <div class="card">
+      <div class="card-title">المراحل — Phases</div>
+      <div style="display:flex; flex-direction:column; gap:8px;">
+        <button class="btn btn-blue btn-xl" onclick="send('intro')">
+          🎬 INTRO <span class="kbd">I</span>
+        </button>
+        <div class="grid" style="margin:0">
+          <button class="btn btn-dark" onclick="send('game')">🎮 GAME <span class="kbd">G</span></button>
+          <button class="btn btn-gold" onclick="send('winner')">🏆 WINNER <span class="kbd">F</span></button>
+        </div>
+        <button class="btn btn-ghost btn-sm" onclick="if(confirm('إعادة تعيين كل شيء؟')) send('reset')">
+          🔄 RESET ALL <span class="kbd">R</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- TIMER -->
+    <div class="card">
+      <div class="card-title">التايمر — Timer</div>
+      <div class="timer-big" id="ctrl-timer">15</div>
+      <div class="grid" style="margin:0; gap:8px;">
+        <button class="btn btn-green" onclick="send('start')">▶ START <span class="kbd">S</span></button>
+        <button class="btn btn-red"   onclick="send('stop')">⏹ STOP <span class="kbd">X</span></button>
+      </div>
+    </div>
+
+    <!-- BUZZERS -->
+    <div class="card">
+      <div class="card-title">Buzzers — المتسابقون</div>
+      <div style="display:flex; gap:8px;">
+        <button class="btn btn-p1 btn-xl" style="flex:1" onclick="send('buzz_p1')">
+          🔔 <span id="ctrl-p1-name">زياد</span> <span class="kbd">1</span>
+        </button>
+        <button class="btn btn-p2 btn-xl" style="flex:1" onclick="send('buzz_p2')">
+          🔔 <span id="ctrl-p2-name">محمد</span> <span class="kbd">2</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- RESULTS -->
+    <div class="card">
+      <div class="card-title">النتائج — Results</div>
+      <div style="display:flex; flex-direction:column; gap:8px;">
+        <!-- Correct per player -->
+        <div class="grid" style="margin:0; gap:8px;">
+          <button class="btn btn-green" onclick="send('correct_p1')" style="background:linear-gradient(135deg,#1a7a1a,#00C853)">
+            ✅ صح — <span id="ctrl-p1-name-r">زياد</span> <span class="kbd">Q</span>
+          </button>
+          <button class="btn btn-green" onclick="send('correct_p2')" style="background:linear-gradient(135deg,#1a7a1a,#00C853)">
+            ✅ صح — <span id="ctrl-p2-name-r">محمد</span> <span class="kbd">E</span>
+          </button>
+        </div>
+        <!-- Wrong -->
+        <button class="btn btn-red" onclick="send('wrong')">❌ WRONG <span class="kbd">W</span></button>
+        <button class="btn btn-orange" onclick="send('answer')">💡 SHOW ANSWER <span class="kbd">A</span></button>
+        <button class="btn btn-blue"   onclick="nextQuestion()">⏭ NEXT QUESTION <span class="kbd">N</span></button>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Right Column -->
+  <div style="display:flex; flex-direction:column; gap:14px;">
+
+    <!-- SCORES -->
+    <div class="card">
+      <div class="card-title">النقاط — Scores</div>
+      <div class="score-display">
+        <div class="score-box p1">
+          <div class="score-name" id="score-name-p1">زياد الحسان</div>
+          <div class="score-num" id="score-p1">0</div>
+          <div class="score-adj">
+            <button class="btn btn-dark btn-sm" style="flex:1" onclick="adjustScore('p1', -1)">−1</button>
+            <button class="btn btn-p1  btn-sm" style="flex:1" onclick="adjustScore('p1', +1)">+1</button>
+          </div>
+        </div>
+        <div class="vs-mid">VS</div>
+        <div class="score-box p2">
+          <div class="score-name" id="score-name-p2">محمد الفاتح</div>
+          <div class="score-num" id="score-p2">0</div>
+          <div class="score-adj">
+            <button class="btn btn-dark btn-sm" style="flex:1" onclick="adjustScore('p2', -1)">−1</button>
+            <button class="btn btn-p2  btn-sm" style="flex:1" onclick="adjustScore('p2', +1)">+1</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CURRENT QUESTION -->
+    <div class="card">
+      <div class="card-title">السؤال الحالي — Current Question</div>
+      <div class="q-preview" id="ctrl-q-preview">
+        <div class="q-preview-num" id="ctrl-q-num">Q1 / 10</div>
+        <div class="q-preview-text" id="ctrl-q-text">—</div>
+        <div class="q-preview-ans">الإجابة: <span id="ctrl-q-ans">—</span></div>
+      </div>
+    </div>
+
+    <!-- QUESTION LIST -->
+    <div class="card" style="flex:1">
+      <div class="card-title">قائمة الأسئلة</div>
+      <div class="q-list" id="q-list"></div>
+    </div>
+
+  </div>
+</div>
+
+<!-- Status Bar -->
+<div class="status-bar">
+  <div>
+    <span class="status-phase" id="status-phase">STANDBY</span>
+  </div>
+  <div style="font-family:monospace; font-size:11px;">
+    اختصارات: <strong>I</strong>=Intro &nbsp; <strong>G</strong>=Game &nbsp; <strong>S</strong>=Start &nbsp; <strong>X</strong>=Stop &nbsp;
+    <strong>1/2</strong>=Buzz &nbsp; <strong>Q</strong>=✅ &nbsp; <strong>W</strong>=❌ &nbsp; <strong>A</strong>=Reveal &nbsp; <strong>N</strong>=Next
+  </div>
+  <div id="status-time" style="font-family:monospace; font-size:11px;"></div>
+</div>
+
+<script>
+// ============================================
+// STATE (mirror of overlay)
+// ============================================
+const CTRL = {
+  scores: { p1: 0, p2: 0 },
+  currentQ: 0,
+  timerValue: 15,
+  timerRunning: false,
+  timerInterval: null,
+  phase: 'standby'
+};
+
+// ============================================
+// WEBSOCKET
+// ============================================
+let ws;
+function connectWS() {
+  try {
+    ws = new WebSocket('ws://localhost:8765');
+    ws.onopen = () => {
+      document.getElementById('ws-dot').classList.add('connected');
+      document.getElementById('ws-label').textContent = 'LIVE';
+    };
+    ws.onclose = () => {
+      document.getElementById('ws-dot').classList.remove('connected');
+      document.getElementById('ws-label').textContent = 'OFFLINE';
+      setTimeout(connectWS, 2000);
+    };
+    ws.onmessage = e => {
+      // echo back from server — can mirror state
+    };
+  } catch(err) {}
+}
+
+function send(action, extra) {
+  const msg = { action, ...extra };
+  if (ws && ws.readyState === 1) {
+    ws.send(JSON.stringify(msg));
+  } else {
+    // Fallback: try localStorage broadcast (same machine)
+    localStorage.setItem('et_cmd', JSON.stringify({ ...msg, _t: Date.now() }));
+  }
+  handleLocalCtrl(msg);
+}
+
+// ============================================
+// LOCAL STATE HANDLING
+// ============================================
+function handleLocalCtrl(cmd) {
+  switch(cmd.action) {
+    case 'intro':
+      CTRL.phase = 'intro';
+      updatePhaseLabel('INTRO');
+      break;
+    case 'game':
+      CTRL.phase = 'game';
+      updatePhaseLabel('GAME — Q' + (CTRL.currentQ + 1));
+      loadQPreview(CTRL.currentQ);
+      break;
+    case 'start':
+      startCtrlTimer();
+      break;
+    case 'stop':
+      stopCtrlTimer();
+      break;
+    case 'correct':
+      const pts = QUESTIONS[CTRL.currentQ]?.is_final ? 2 : 1;
+      // score is handled by overlay, we do manual here
+      break;
+    case 'next':
+      if (CTRL.currentQ < QUESTIONS.length - 1) {
+        CTRL.currentQ++;
+        loadQPreview(CTRL.currentQ);
+        updateQList();
+        stopCtrlTimer();
+        CTRL.timerValue = QUESTIONS[CTRL.currentQ]?.is_final ? 10 : SHOW_CONFIG.question_time;
+        updateCtrlTimerDisplay();
+        startCtrlTimer();
+      }
+      break;
+    case 'reset':
+      CTRL.scores = { p1: 0, p2: 0 };
+      CTRL.currentQ = 0;
+      CTRL.phase = 'standby';
+      document.getElementById('score-p1').textContent = '0';
+      document.getElementById('score-p2').textContent = '0';
+      updatePhaseLabel('STANDBY');
+      loadQPreview(0);
+      updateQList();
+      stopCtrlTimer();
+      CTRL.timerValue = SHOW_CONFIG.question_time;
+      updateCtrlTimerDisplay();
+      break;
+    case 'winner':
+      CTRL.phase = 'winner';
+      updatePhaseLabel('WINNER');
+      break;
+  }
+}
+
+function nextQuestion() {
+  send('next');
+}
+
+function adjustScore(player, delta) {
+  CTRL.scores[player] = Math.max(0, (CTRL.scores[player] || 0) + delta);
+  document.getElementById('score-' + player).textContent = CTRL.scores[player];
+  send('set_score', { player, value: CTRL.scores[player] });
+}
+
+// ============================================
+// TIMER (local mirror)
+// ============================================
+function startCtrlTimer() {
+  if (CTRL.timerRunning) return;
+  CTRL.timerRunning = true;
+  CTRL.timerInterval = setInterval(() => {
+    CTRL.timerValue--;
+    if (CTRL.timerValue < 0) CTRL.timerValue = 0;
+    updateCtrlTimerDisplay();
+    if (CTRL.timerValue === 0) stopCtrlTimer();
+  }, 1000);
+}
+
+function stopCtrlTimer() {
+  clearInterval(CTRL.timerInterval);
+  CTRL.timerRunning = false;
+}
+
+function updateCtrlTimerDisplay() {
+  const el = document.getElementById('ctrl-timer');
+  el.textContent = CTRL.timerValue;
+  el.className = 'timer-big';
+  if (CTRL.timerValue <= 5)  el.classList.add('danger');
+  else if (CTRL.timerValue <= 8) el.classList.add('warning');
+}
+
+// ============================================
+// QUESTION PREVIEW
+// ============================================
+function loadQPreview(index) {
+  const q = QUESTIONS[index];
+  if (!q) return;
+  document.getElementById('ctrl-q-num').textContent = `Q${index + 1} / ${QUESTIONS.length}${q.is_final ? ' 🔥 FINAL' : ''}`;
+  document.getElementById('ctrl-q-text').textContent = q.question_ar;
+  document.getElementById('ctrl-q-ans').textContent = `${q.answer_ar} / ${q.answer_en}`;
+  CTRL.timerValue = q.is_final ? 10 : SHOW_CONFIG.question_time;
+  updateCtrlTimerDisplay();
+}
+
+function updateQList() {
+  document.querySelectorAll('.q-item').forEach((el, i) => {
+    el.classList.toggle('active', i === CTRL.currentQ);
+    el.classList.toggle('done', i < CTRL.currentQ);
+  });
+}
+
+function updatePhaseLabel(label) {
+  document.getElementById('status-phase').textContent = label;
+}
+
+// ============================================
+// INIT
+// ============================================
+function init() {
+  // Player names
+  document.getElementById('ctrl-p1-name').textContent = SHOW_CONFIG.players[0].name_ar.split(' ')[0];
+  document.getElementById('ctrl-p2-name').textContent = SHOW_CONFIG.players[1].name_ar.split(' ')[0];
+  if(document.getElementById('ctrl-p1-name-r'))
+    document.getElementById('ctrl-p1-name-r').textContent = SHOW_CONFIG.players[0].name_ar.split(' ')[0];
+  if(document.getElementById('ctrl-p2-name-r'))
+    document.getElementById('ctrl-p2-name-r').textContent = SHOW_CONFIG.players[1].name_ar.split(' ')[0];
+  document.getElementById('score-name-p1').textContent = SHOW_CONFIG.players[0].name_ar;
+  document.getElementById('score-name-p2').textContent = SHOW_CONFIG.players[1].name_ar;
+
+  // Question list
+  const list = document.getElementById('q-list');
+  QUESTIONS.forEach((q, i) => {
+    const item = document.createElement('div');
+    item.className = 'q-item' + (i === 0 ? ' active' : '');
+    item.innerHTML = `
+      <span class="q-item-num">${i + 1}</span>
+      <span class="q-item-text">${q.question_ar}</span>
+      ${q.is_final ? '<span class="q-item-final">🔥 FINAL</span>' : ''}
+    `;
+    item.onclick = () => {
+      CTRL.currentQ = i;
+      loadQPreview(i);
+      updateQList();
+      send('set_q', { index: i });
+      stopCtrlTimer();
+    };
+    list.appendChild(item);
+  });
+
+  loadQPreview(0);
+
+  // Clock
+  setInterval(() => {
+    document.getElementById('status-time').textContent = new Date().toLocaleTimeString('ar-OM');
+  }, 1000);
+
+  connectWS();
+}
+
+// Keyboard shortcuts
+document.addEventListener('keydown', e => {
+  if (e.target.tagName === 'INPUT') return;
+  switch(e.key) {
+    case 'i': case 'I': send('intro'); break;
+    case 'g': case 'G': send('game'); break;
+    case 's': case 'S': send('start'); startCtrlTimer(); break;
+    case 'x': case 'X': send('stop');  stopCtrlTimer(); break;
+    case '1': send('buzz_p1'); break;
+    case '2': send('buzz_p2'); break;
+    case 'q': case 'Q': send('correct_p1'); break;
+    case 'e': case 'E': send('correct_p2'); break;
+    case 'w': case 'W': send('wrong'); break;
+    case 'a': case 'A': send('answer'); break;
+    case 'n': case 'N': nextQuestion(); break;
+    case 'f': case 'F': send('winner'); break;
+    case 'r': case 'R': if(confirm('إعادة تعيين كل شيء؟')) send('reset'); break;
+  }
+});
+
+// localStorage fallback (when no WS server)
+window.addEventListener('storage', e => {
+  if (e.key === 'et_cmd') {
+    // overlay on same machine can read this
+  }
+});
+
+init();
+</script>
+</body>
+</html>

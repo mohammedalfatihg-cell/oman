@@ -1,0 +1,870 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<title>EXTRA TIME — Overlay</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&family=Orbitron:wght@700;900&display=swap" rel="stylesheet">
+<script src="questions.js"></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html{width:1920px;height:1080px;overflow:hidden}
+body{
+  width:1920px;height:1080px;
+  min-width:1920px;min-height:1080px;
+  overflow:hidden;background:transparent;
+  font-family:'Cairo',sans-serif;
+  position:relative;
+}
+/* ── PHASES ── */
+.phase{
+  position:absolute;
+  top:0;left:0;
+  width:1920px;height:1080px;
+  display:none;opacity:0;
+  transition:opacity 0.5s ease;
+}
+.phase.active{display:flex;opacity:1}
+
+/* ══════════════════════════════════════
+   STANDBY
+══════════════════════════════════════ */
+#ph-standby{background:transparent}
+
+/* ══════════════════════════════════════
+   INTRO  (matches Canva page 1)
+══════════════════════════════════════ */
+#ph-intro{
+  flex-direction:column;align-items:center;justify-content:center;
+  background:linear-gradient(160deg,#1a0a14 0%,#0d0818 40%,#0a1020 100%);
+  position:relative;overflow:hidden;
+}
+
+/* animated background glow */
+.intro-glow{
+  position:absolute;width:1200px;height:600px;
+  background:radial-gradient(ellipse,rgba(27,44,193,0.25) 0%,transparent 70%);
+  top:50%;left:50%;transform:translate(-50%,-50%);
+  animation:glowPulse 3s ease-in-out infinite;pointer-events:none;
+}
+#ph-intro{ padding-top:60px; }
+@keyframes glowPulse{0%,100%{opacity:.6;transform:translate(-50%,-50%) scale(1)}50%{opacity:1;transform:translate(-50%,-50%) scale(1.1)}}
+
+/* top/bottom bars */
+.bar-top{position:absolute;top:0;left:0;right:0;height:6px;background:linear-gradient(90deg,#1B2CC1,#FF6B00,#1B2CC1)}
+.bar-bot{position:absolute;bottom:0;left:0;right:0;height:6px;background:#FF6B00}
+
+.intro-sponsor{
+  font-family:'Orbitron',monospace;font-size:22px;
+  color:#FF6B00;letter-spacing:10px;margin-bottom:20px;
+  position:relative;z-index:2;
+  animation:fadeDown .8s ease both;
+}
+@keyframes fadeDown{from{opacity:0;transform:translateY(-20px)}to{opacity:1;transform:translateY(0)}}
+@keyframes fadeUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+
+.intro-title-en{
+  font-family:'Orbitron',monospace;font-size:160px;font-weight:900;
+  color:#fff;letter-spacing:6px;line-height:1;
+  position:relative;z-index:2;
+  text-shadow:0 0 80px rgba(27,44,193,.8),0 0 160px rgba(27,44,193,.4);
+  animation:titleReveal 1s cubic-bezier(.22,1,.36,1) .2s both;
+}
+@keyframes titleReveal{from{opacity:0;filter:blur(20px);transform:scale(.85)}to{opacity:1;filter:blur(0);transform:scale(1)}}
+
+.intro-title-ar{
+  font-family:'Cairo',sans-serif;font-size:56px;font-weight:900;
+  color:#FF6B00;margin-top:6px;position:relative;z-index:2;
+  text-decoration:underline;text-underline-offset:8px;text-decoration-color:rgba(255,107,0,.5);
+  animation:fadeUp .8s ease .6s both;
+}
+
+.intro-divider{
+  width:0;height:3px;margin:28px 0;
+  background:linear-gradient(90deg,transparent,#FF6B00,transparent);
+  position:relative;z-index:2;
+  animation:expandLine .8s ease .8s forwards;
+}
+@keyframes expandLine{to{width:700px}}
+
+.intro-players{
+  display:flex;align-items:center;gap:120px;
+  position:relative;z-index:2;
+  animation:fadeUp .8s ease 1s both;
+}
+.intro-player{display:flex;flex-direction:column;align-items:center;gap:16px}
+
+.intro-avatar{
+  width:160px;height:160px;border-radius:50%;
+  border:4px solid;overflow:hidden;
+  display:flex;align-items:center;justify-content:center;
+  font-size:60px;font-weight:900;color:#fff;
+  background:rgba(27,44,193,.3);
+}
+.intro-avatar img{width:100%;height:100%;object-fit:cover}
+.intro-player.p1 .intro-avatar{border-color:#FF6B35;box-shadow:0 0 40px rgba(255,107,53,.6)}
+.intro-player.p2 .intro-avatar{border-color:#00D4FF;box-shadow:0 0 40px rgba(0,212,255,.6)}
+
+.intro-pname{font-size:28px;font-weight:900;color:#fff}
+
+.intro-vs{
+  font-family:'Orbitron',monospace;font-size:64px;font-weight:900;
+  color:#00D4FF;text-shadow:0 0 30px #00D4FF;
+}
+
+/* ══════════════════════════════════════
+   GAME  (matches Canva page 2)
+══════════════════════════════════════ */
+#ph-game{background:rgba(0,0,0,0);position:relative}
+
+/* Top blue stripe */
+.game-stripe-top{position:absolute;top:0;left:0;right:0;height:5px;background:#1B2CC1}
+.game-stripe-bot{position:absolute;bottom:0;left:0;right:0;height:5px;background:#FF6B00}
+
+/* Brand pill — center top */
+.brand-pill{
+  position:absolute;top:16px;left:50%;transform:translateX(-50%);
+  display:flex;align-items:center;gap:0;z-index:10;
+  border:2px solid rgba(255,255,255,.25);border-radius:8px;overflow:hidden;
+}
+.brand-pill .bp-et{
+  background:rgba(10,14,30,.95);
+  font-family:'Orbitron',monospace;font-size:15px;font-weight:900;
+  color:#fff;letter-spacing:2px;padding:10px 20px;
+  direction:ltr;unicode-bidi:plaintext;
+}
+.brand-pill .bp-sep{width:2px;background:rgba(255,255,255,.2);align-self:stretch}
+.brand-pill .bp-om{
+  background:rgba(10,14,30,.95);
+  font-family:'Orbitron',monospace;font-size:15px;font-weight:900;
+  color:#FF6B00;letter-spacing:2px;padding:10px 20px;
+  direction:ltr;unicode-bidi:plaintext;
+}
+
+/* Player cards */
+.pcard{
+  position:absolute;top:16px;
+  display:flex;align-items:center;gap:14px;
+  border:2px solid;border-radius:12px;
+  background:rgba(8,12,28,.96);
+  padding:12px 18px;z-index:10;
+  transition:box-shadow .3s,border-color .3s;
+}
+.pcard.p1{left:20px;flex-direction:row;border-color:#FF6B35}
+.pcard.p2{right:20px;flex-direction:row-reverse;border-color:#00D4FF}
+.pcard.active.p1{box-shadow:0 0 40px rgba(255,107,53,.5),0 0 80px rgba(255,107,53,.2)}
+.pcard.active.p2{box-shadow:0 0 40px rgba(0,212,255,.5),0 0 80px rgba(0,212,255,.2)}
+.pcard.buzzing{animation:buzzCard .5s ease}
+@keyframes buzzCard{0%,100%{transform:scale(1)}25%{transform:scale(1.06)}75%{transform:scale(.97)}}
+
+.pc-photo{
+  width:70px;height:70px;border-radius:50%;border:3px solid;
+  overflow:hidden;display:flex;align-items:center;justify-content:center;
+  font-size:26px;font-weight:900;color:#fff;background:rgba(27,44,193,.4);flex-shrink:0;
+}
+.p1 .pc-photo{border-color:#FF6B35}
+.p2 .pc-photo{border-color:#00D4FF}
+.pc-photo img{width:100%;height:100%;object-fit:cover}
+
+.pc-info{display:flex;flex-direction:column;gap:2px}
+.pc-name{font-size:20px;font-weight:900;color:#fff;white-space:nowrap}
+.pc-score-row{display:flex;align-items:center;gap:6px}
+.pc-score{font-family:'Orbitron',monospace;font-size:36px;font-weight:900;line-height:1}
+.p1 .pc-score{color:#FF6B35}
+.p2 .pc-score{color:#00D4FF}
+.pc-score.bump{animation:scoreBump .4s cubic-bezier(.34,1.56,.64,1)}
+@keyframes scoreBump{0%{transform:scale(1)}50%{transform:scale(1.5)}100%{transform:scale(1)}}
+
+/* Question area — bottom */
+.q-wrap{
+  position:absolute;bottom:20px;
+  left:80px;right:80px;
+  z-index:10;
+  display:flex;flex-direction:column;align-items:flex-end;gap:10px;
+}
+.q-cat-pill{
+  background:#FF6B00;color:#fff;
+  font-family:'Cairo',sans-serif;font-size:18px;font-weight:700;
+  letter-spacing:2px;padding:6px 28px;border-radius:30px;
+  align-self:flex-end;
+}
+
+.q-card{
+  width:100%;
+  background:rgba(8,12,28,.96);
+  border:2px solid rgba(27,44,193,.6);border-radius:12px;
+  padding:20px 30px;
+  display:flex;align-items:center;gap:24px;
+  position:relative;overflow:hidden;
+}
+.q-card::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:3px;
+  background:linear-gradient(90deg,#1B2CC1,#FF6B00,#1B2CC1);
+  background-size:200%;animation:shimmer 3s linear infinite;
+}
+@keyframes shimmer{0%{background-position:200% 0}100%{background-position:-200% 0}}
+
+/* Timer box */
+.timer-box{
+  width:90px;height:90px;flex-shrink:0;
+  border:3px solid #00D4FF;border-radius:10px;
+  display:flex;align-items:center;justify-content:center;
+  position:relative;background:rgba(0,212,255,.06);
+}
+.timer-box.warn{border-color:#FF6B00}
+.timer-box.danger{border-color:#FF1744;animation:timerDanger .5s ease infinite}
+@keyframes timerDanger{0%,100%{box-shadow:0 0 0 rgba(255,23,68,0)}50%{box-shadow:0 0 20px rgba(255,23,68,.6)}}
+.timer-num{
+  font-family:'Orbitron',monospace;font-size:40px;font-weight:900;color:#fff;
+  transition:color .3s;
+}
+.timer-box.warn .timer-num{color:#FF6B00}
+.timer-box.danger .timer-num{color:#FF1744}
+
+.q-text-block{flex:1;text-align:right}
+.q-num{
+  font-family:'Orbitron',monospace;font-size:13px;
+  color:#FF6B00;letter-spacing:3px;margin-bottom:6px;
+  display:block;
+}
+.q-ar{
+  font-family:'Cairo',sans-serif;font-size:42px;font-weight:700;
+  color:#fff;line-height:1.35;direction:rtl;
+}
+.q-en{
+  font-size:20px;color:rgba(255,255,255,.4);
+  margin-top:4px;direction:ltr;text-align:left;font-family:Arial,sans-serif;
+}
+
+/* FINAL badge */
+.final-badge{
+  display:none;position:absolute;top:0;left:50%;transform:translateX(-50%);
+  background:#FF6B00;color:#fff;font-family:'Orbitron',monospace;
+  font-size:12px;font-weight:700;letter-spacing:4px;
+  padding:4px 24px;border-radius:0 0 10px 10px;
+}
+.is-final .final-badge{display:block}
+
+/* ══════════════════════════════════════
+   RESULT TOASTS  (pages 3 & 4)
+══════════════════════════════════════ */
+.toast{
+  position:absolute;top:50%;left:50%;
+  transform:translate(-50%,-50%) scale(.5);
+  opacity:0;pointer-events:none;z-index:50;
+  display:flex;flex-direction:column;align-items:center;gap:20px;
+}
+.toast.show{animation:toastIn .45s cubic-bezier(.34,1.56,.64,1) forwards}
+.toast.hide{animation:toastOut .3s ease forwards}
+@keyframes toastIn{to{transform:translate(-50%,-50%) scale(1);opacity:1}}
+@keyframes toastOut{to{transform:translate(-50%,-50%) scale(.7);opacity:0}}
+
+.toast-circle{
+  width:220px;height:220px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;font-size:110px;
+  border:6px solid;
+}
+.toast-correct .toast-circle{background:#003318;border-color:#00C853;box-shadow:0 0 60px rgba(0,200,83,.5)}
+.toast-wrong   .toast-circle{background:#1A0008;border-color:#FF1744;box-shadow:0 0 60px rgba(255,23,68,.5)}
+
+.toast-label{
+  font-family:'Orbitron',monospace;font-size:68px;font-weight:900;letter-spacing:6px;
+  padding:16px 60px;border-radius:50px;border:3px solid;
+  direction:ltr !important;unicode-bidi:plaintext;
+}
+.toast-correct .toast-label{color:#00C853;border-color:#00C853;background:#001a0a;text-shadow:0 0 30px #00C853}
+.toast-wrong   .toast-label{color:#FF1744;border-color:#FF1744;background:#1a0005;text-shadow:0 0 30px #FF1744}
+
+/* ══════════════════════════════════════
+   ANSWER REVEAL  (page 5)
+══════════════════════════════════════ */
+.ans-reveal{
+  position:absolute;top:50%;left:50%;
+  transform:translate(-50%,-50%);
+  background:rgba(8,12,28,.97);
+  border:3px solid #FF6B00;border-radius:16px;
+  padding:36px 80px;text-align:center;
+  min-width:900px;z-index:40;
+  opacity:0;pointer-events:none;transition:opacity .4s;
+}
+.ans-reveal.show{opacity:1}
+.ans-reveal::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:#FF6B00}
+.ans-reveal::after{content:'';position:absolute;bottom:0;left:0;right:0;height:3px;background:#FF6B00}
+.ans-label{
+  font-family:'Orbitron',monospace;font-size:16px;color:#FF6B00;
+  letter-spacing:5px;margin-bottom:20px;
+}
+.ans-text-ar{font-family:'Cairo',sans-serif;font-size:72px;font-weight:900;color:#fff;direction:rtl}
+.ans-text-en{font-size:28px;color:rgba(255,255,255,.45);margin-top:6px;font-family:Arial,sans-serif}
+
+/* ══════════════════════════════════════
+   WINNER  (page 6)
+══════════════════════════════════════ */
+#ph-winner{
+  flex-direction:column;align-items:center;justify-content:center;
+  background:#111;gap:16px;position:relative;overflow:hidden;
+}
+.w-border{
+  position:absolute;inset:20px;border:3px solid #FFD700;border-radius:4px;
+  animation:borderPulse 1.5s ease-in-out infinite;
+}
+@keyframes borderPulse{0%,100%{box-shadow:0 0 0 rgba(255,215,0,0)}50%{box-shadow:0 0 40px rgba(255,215,0,.4)}}
+.w-glow{
+  position:absolute;width:800px;height:800px;border-radius:50%;
+  background:radial-gradient(circle,rgba(255,215,0,.15) 0%,transparent 70%);
+  pointer-events:none;
+}
+.w-top-label{
+  font-family:'Orbitron',monospace;font-size:22px;color:#FF6B00;
+  letter-spacing:8px;position:relative;z-index:1;
+}
+.w-trophy{font-size:110px;position:relative;z-index:1;animation:trophyBounce 1s cubic-bezier(.34,1.56,.64,1) both}
+@keyframes trophyBounce{from{transform:scale(0) rotate(-20deg);opacity:0}to{transform:scale(1) rotate(0);opacity:1}}
+.w-name{
+  font-family:'Cairo',sans-serif;font-size:110px;font-weight:900;color:#fff;
+  text-align:center;position:relative;z-index:1;
+  text-shadow:0 0 60px rgba(255,215,0,.4);
+  animation:winReveal .8s cubic-bezier(.22,1,.36,1) .3s both;
+}
+@keyframes winReveal{from{opacity:0;filter:blur(10px);transform:translateY(30px)}to{opacity:1;filter:blur(0);transform:translateY(0)}}
+.w-score-box{
+  background:#111;border:3px solid #FFD700;border-radius:12px;
+  padding:10px 50px;position:relative;z-index:1;
+  animation:fadeUp .6s ease .8s both;
+}
+.w-score{font-family:'Orbitron',monospace;font-size:36px;color:#FFD700;letter-spacing:4px}
+
+/* bottom stripes */
+.w-stripes{position:absolute;bottom:0;left:0;right:0;height:12px;display:flex}
+.w-stripes .s1{flex:1;background:#1B2CC1}
+.w-stripes .s2{flex:1;background:#FFD700}
+.w-stripes .s3{flex:1;background:#FF6B00}
+
+/* ══════════════════════════════════════
+   SCREEN FLASH (visual feedback)
+══════════════════════════════════════ */
+.screen-flash{
+  position:fixed;inset:0;pointer-events:none;z-index:100;opacity:0;
+}
+.screen-flash.flash-green{animation:flashG .4s ease}
+.screen-flash.flash-red{animation:flashR .4s ease}
+@keyframes flashG{0%{background:rgba(0,200,83,.3);opacity:1}100%{background:rgba(0,200,83,0);opacity:0}}
+@keyframes flashR{0%{background:rgba(255,23,68,.3);opacity:1}100%{background:rgba(255,23,68,0);opacity:0}}
+</style>
+</head>
+<body>
+
+<!-- SCREEN FLASH -->
+<div class="screen-flash" id="screen-flash"></div>
+
+<!-- STANDBY -->
+<div class="phase active" id="ph-standby"></div>
+
+<!-- ══════════════ INTRO ══════════════ -->
+<div class="phase" id="ph-intro">
+  <div class="bar-top"></div>
+  <div class="intro-glow"></div>
+  <div class="intro-sponsor" id="intro-sponsor">OMANTEL  |  عمانتل</div>
+  <div class="intro-title-en">EXTRA TIME</div>
+  <div class="intro-title-ar">الوقت الإضافي</div>
+  <div class="intro-divider"></div>
+  <div class="intro-players" style="direction:ltr">
+    <div class="intro-player p1">
+      <div class="intro-avatar" id="intro-av1"></div>
+      <div class="intro-pname" id="intro-n1">—</div>
+    </div>
+    <div class="intro-vs">VS</div>
+    <div class="intro-player p2">
+      <div class="intro-avatar" id="intro-av2"></div>
+      <div class="intro-pname" id="intro-n2">—</div>
+    </div>
+  </div>
+  <div class="bar-bot"></div>
+</div>
+
+<!-- ══════════════ GAME ══════════════ -->
+<div class="phase" id="ph-game">
+  <div class="game-stripe-top"></div>
+
+  <div class="brand-pill">
+    <div class="bp-et">EXTRA TIME</div>
+    <div class="bp-sep"></div>
+    <div class="bp-om">OMANTEL</div>
+  </div>
+
+  <!-- Player 1 -->
+  <div class="pcard p1" id="card-p1">
+    <div class="pc-photo" id="ph-p1"></div>
+    <div class="pc-info">
+      <div class="pc-name" id="nm-p1">زياد الحسان</div>
+      <div class="pc-score" id="sc-p1">0</div>
+    </div>
+  </div>
+
+  <!-- Player 2 -->
+  <div class="pcard p2" id="card-p2">
+    <div class="pc-photo" id="ph-p2"></div>
+    <div class="pc-info" style="text-align:right;direction:rtl">
+      <div class="pc-name" id="nm-p2">محمد الفاتح</div>
+      <div class="pc-score" id="sc-p2">0</div>
+    </div>
+  </div>
+
+  <!-- Question -->
+  <div class="q-wrap">
+    <div class="q-cat-pill" id="q-cat" style="direction:rtl">⚽ كرة القدم</div>
+    <div class="q-card" id="q-card">
+      <div class="final-badge">🔥 THE FINAL SHOT</div>
+      <div class="timer-box" id="timer-box">
+        <div class="timer-num" id="timer-num">15</div>
+      </div>
+      <div class="q-text-block">
+        <span class="q-num" id="q-num">Q 1 / 10</span>
+        <div class="q-ar" id="q-ar">—</div>
+        <div class="q-en" id="q-en">—</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast dark backdrop -->
+  <div id="toast-backdrop" style="
+    position:absolute;inset:0;
+    background:rgba(0,0,0,0.65);
+    z-index:49;display:none;
+    pointer-events:none;
+  "></div>
+
+  <!-- Toasts -->
+  <div class="toast toast-correct" id="toast-correct">
+    <div class="toast-circle">✅</div>
+    <div class="toast-label">CORRECT!</div>
+  </div>
+  <div class="toast toast-wrong" id="toast-wrong">
+    <div class="toast-circle">❌</div>
+    <div class="toast-label" id="wrong-lbl">WRONG!</div>
+  </div>
+
+  <!-- Answer reveal -->
+  <div class="ans-reveal" id="ans-reveal">
+    <div class="ans-label">CORRECT ANSWER  —  الإجابة الصحيحة</div>
+    <div class="ans-text-ar" id="ans-ar">—</div>
+    <div class="ans-text-en" id="ans-en">—</div>
+  </div>
+
+  <div class="game-stripe-bot"></div>
+</div>
+
+<!-- ══════════════ WINNER ══════════════ -->
+<div class="phase" id="ph-winner">
+  <div class="w-border"></div>
+  <div class="w-glow"></div>
+  <div class="w-top-label">🏆  الفائز  —  WINNER  🏆</div>
+  <div class="w-trophy">🏆</div>
+  <div class="w-name" id="w-name">—</div>
+  <div class="w-score-box">
+    <div class="w-score" id="w-score">—</div>
+  </div>
+  <div class="w-stripes"><div class="s1"></div><div class="s2"></div><div class="s3"></div></div>
+</div>
+
+<!-- ══════════════════════════════════════════════════
+     AUDIO ENGINE — Web Audio API
+     (تعمل بدون ملفات خارجية)
+══════════════════════════════════════════════════ -->
+<script>
+// ────────────────────────────────────────────────
+// AUDIO — كل الأصوات مولّدة بالكود
+// ────────────────────────────────────────────────
+let AC = null;
+
+function getAC() {
+  if (!AC) AC = new (window.AudioContext || window.webkitAudioContext)();
+  if (AC.state === 'suspended') AC.resume();
+  return AC;
+}
+
+// unlock on any interaction
+['click','keydown','touchstart'].forEach(ev =>
+  document.addEventListener(ev, () => getAC(), {once:false})
+);
+
+function tone(freq, type, vol, start, dur, ac) {
+  const o = ac.createOscillator();
+  const g = ac.createGain();
+  o.connect(g); g.connect(ac.destination);
+  o.type = type; o.frequency.value = freq;
+  const t = ac.currentTime + start;
+  g.gain.setValueAtTime(0, t);
+  g.gain.linearRampToValueAtTime(vol, t + 0.02);
+  g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+  o.start(t); o.stop(t + dur + 0.05);
+}
+
+// ✅ صح — وتر صاعد منتصر
+function sfxCorrect() {
+  const ac = getAC();
+  [[523,0],[659,.1],[784,.22],[1047,.36]].forEach(([f,t]) => tone(f,'sine',.28,t,.8,ac));
+  // sparkle high
+  [[2000,.4],[2500,.5]].forEach(([f,t]) => tone(f,'sine',.08,t,.3,ac));
+}
+
+// ❌ غلط — هبوط
+function sfxWrong() {
+  const ac = getAC();
+  [[300,0],[220,.12],[160,.25]].forEach(([f,t]) => tone(f,'sawtooth',.22,t,.4,ac));
+  tone(100, 'sine', .15, .1, .6, ac);
+}
+
+// 🔔 بوزر
+function sfxBuzz() {
+  const ac = getAC();
+  tone(880, 'square', .3, 0, .05, ac);
+  tone(880, 'square', .3, .08, .05, ac);
+  tone(1100, 'square', .25, .16, .08, ac);
+}
+
+// ⏱ نبضة تايمر
+function sfxTick(isLast) {
+  const ac = getAC();
+  tone(isLast ? 1200 : 800, 'sine', isLast ? .22 : .1, 0, isLast ? .2 : .08, ac);
+}
+
+// 🏆 فائز — فانفار
+function sfxWinner() {
+  const ac = getAC();
+  [[523,0],[659,.15],[784,.3],[1047,.5],[1319,.7],[1568,.9]].forEach(([f,t]) => tone(f,'triangle',.3,t,1.2,ac));
+  // drums
+  for(let i=0;i<4;i++) tone(60,'sine',.4,i*.25,.1,ac);
+}
+
+// ⏱ إنذار وقت — 3 أصوات متتالية
+function sfxTimeOut() {
+  const ac = getAC();
+  [880, 880, 660].forEach((f,i) => tone(f,'square',.25,i*.15,.12,ac));
+}
+
+// ── VISUAL FLASH ─────────────────────────────────
+function flash(type) {
+  const el = document.getElementById('screen-flash');
+  el.className = 'screen-flash';
+  void el.offsetWidth;
+  el.classList.add('flash-' + type);
+}
+
+// ────────────────────────────────────────────────
+// STATE
+// ────────────────────────────────────────────────
+const S = {
+  currentQ: 0,
+  scores: {p1:0, p2:0},
+  timerVal: 15, timerMax: 15,
+  timerRunning: false,
+  timerInterval: null,
+  activeBuzzer: null,
+};
+
+// ────────────────────────────────────────────────
+// INIT
+// ────────────────────────────────────────────────
+function init() {
+  const p1 = SHOW_CONFIG.players[0];
+  const p2 = SHOW_CONFIG.players[1];
+  setText('nm-p1', p1.name_ar);
+  setText('nm-p2', p2.name_ar);
+  setText('intro-n1', p1.name_ar);
+  setText('intro-n2', p2.name_ar);
+  setAvatar('ph-p1',    p1.photo, p1.name_ar);
+  setAvatar('ph-p2',    p2.photo, p2.name_ar);
+  setAvatar('intro-av1',p1.photo, p1.name_ar);
+  setAvatar('intro-av2',p2.photo, p2.name_ar);
+}
+
+function setText(id, txt) {
+  const e = document.getElementById(id);
+  if (e) e.textContent = txt;
+}
+
+function setAvatar(id, src, name) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  const img = new Image();
+  img.onload = () => { el.innerHTML=''; el.appendChild(img); img.style.cssText='width:100%;height:100%;object-fit:cover'; };
+  img.onerror = () => { el.textContent = name.charAt(0); };
+  img.src = src;
+}
+
+// ────────────────────────────────────────────────
+// PHASES
+// ────────────────────────────────────────────────
+function showPhase(id) {
+  document.querySelectorAll('.phase').forEach(p => {
+    p.classList.remove('active');
+    p.style.display = 'none';
+    p.style.opacity = '0';
+  });
+  const el = document.getElementById('ph-' + id);
+  if (!el) return;
+  el.style.display = 'flex';
+  requestAnimationFrame(() => { el.style.opacity='1'; el.classList.add('active'); });
+}
+
+// ────────────────────────────────────────────────
+// QUESTIONS
+// ────────────────────────────────────────────────
+function loadQ(i) {
+  const q = QUESTIONS[i];
+  if (!q) return;
+  hideToasts(); hideAnswer(); clearActive();
+  setText('q-ar', q.question_ar);
+  setText('q-en', q.question_en);
+  setText('q-cat', q.category);
+  setText('q-num', `Q ${i+1} / ${QUESTIONS.length}`);
+  document.getElementById('q-card').classList.toggle('is-final', !!q.is_final);
+  resetTimer(q.is_final ? 10 : SHOW_CONFIG.question_time);
+}
+
+// ────────────────────────────────────────────────
+// TIMER
+// ────────────────────────────────────────────────
+function resetTimer(sec) {
+  clearInterval(S.timerInterval);
+  S.timerVal = sec; S.timerMax = sec;
+  S.timerRunning = false;
+  renderTimer();
+}
+
+function startTimer() {
+  if (S.timerRunning) return;
+  getAC();
+  S.timerRunning = true;
+  S.timerInterval = setInterval(() => {
+    S.timerVal--;
+    if (S.timerVal <= 5 && S.timerVal > 0) sfxTick(S.timerVal <= 2);
+    renderTimer();
+    if (S.timerVal <= 0) {
+      clearInterval(S.timerInterval);
+      S.timerRunning = false;
+      sfxTimeOut();
+      flash('red');
+      setText('wrong-lbl', "TIME'S UP!");
+      showToast('wrong');
+    }
+  }, 1000);
+}
+
+function stopTimer() {
+  clearInterval(S.timerInterval);
+  S.timerRunning = false;
+}
+
+function renderTimer() {
+  const t = S.timerVal;
+  const pct = t / S.timerMax;
+  const box = document.getElementById('timer-box');
+  const num = document.getElementById('timer-num');
+  num.textContent = t;
+  box.className = 'timer-box';
+  if (pct <= 0.25) box.classList.add('danger');
+  else if (pct <= 0.5) box.classList.add('warn');
+}
+
+// ────────────────────────────────────────────────
+// BUZZER
+// ────────────────────────────────────────────────
+function buzz(player) {
+  stopTimer();
+  S.activeBuzzer = player;
+  clearActive();
+  getAC(); sfxBuzz();
+  const card = document.getElementById('card-' + player);
+  card.classList.add('active','buzzing');
+  setTimeout(() => card.classList.remove('buzzing'), 600);
+}
+
+function clearActive() {
+  ['p1','p2'].forEach(p => document.getElementById('card-'+p).classList.remove('active','buzzing'));
+  S.activeBuzzer = null;
+}
+
+// ────────────────────────────────────────────────
+// SCORING
+// ────────────────────────────────────────────────
+function addScore(player, pts) {
+  S.scores[player] = (S.scores[player]||0) + pts;
+  const el = document.getElementById('sc-' + player);
+  el.textContent = S.scores[player];
+  el.classList.remove('bump');
+  void el.offsetWidth;
+  el.classList.add('bump');
+}
+
+// ────────────────────────────────────────────────
+// TOASTS
+// ────────────────────────────────────────────────
+let toastTimer = null;
+
+function showToast(type) {
+  hideToasts();
+  if (toastTimer) clearTimeout(toastTimer);
+  const el = document.getElementById('toast-' + type);
+  if (!el) return;
+  // show dark backdrop
+  const bd = document.getElementById('toast-backdrop');
+  if (bd) bd.style.display = 'block';
+  el.classList.remove('hide');
+  void el.offsetWidth;
+  el.classList.add('show');
+  toastTimer = setTimeout(hideToasts, 2800);
+}
+
+function hideToasts() {
+  ['correct','wrong'].forEach(t => {
+    const el = document.getElementById('toast-'+t);
+    if (el && el.classList.contains('show')) {
+      el.classList.remove('show');
+      el.classList.add('hide');
+      setTimeout(() => el.classList.remove('hide'), 350);
+    }
+  });
+  const bd = document.getElementById('toast-backdrop');
+  if (bd) bd.style.display = 'none';
+}
+
+// ────────────────────────────────────────────────
+// ANSWER REVEAL
+// ────────────────────────────────────────────────
+function showAnswer() {
+  const q = QUESTIONS[S.currentQ];
+  setText('ans-ar', q?.answer_ar || '—');
+  setText('ans-en', q?.answer_en || '—');
+  document.getElementById('ans-reveal').classList.add('show');
+}
+
+function hideAnswer() {
+  document.getElementById('ans-reveal').classList.remove('show');
+}
+
+// ────────────────────────────────────────────────
+// WINNER
+// ────────────────────────────────────────────────
+function showWinner() {
+  sfxWinner();
+  const s1=S.scores.p1||0, s2=S.scores.p2||0;
+  let name, score;
+  if (s1>s2)      { name=SHOW_CONFIG.players[0].name_ar; score=`${s1} نقطة`; }
+  else if (s2>s1) { name=SHOW_CONFIG.players[1].name_ar; score=`${s2} نقطة`; }
+  else            { name='تعادل  🤝'; score=`${s1} نقطة لكل منهما`; }
+  setText('w-name', name);
+  setText('w-score', score);
+  showPhase('winner');
+}
+
+// ────────────────────────────────────────────────
+// COMMAND HANDLER
+// ────────────────────────────────────────────────
+function handle(cmd) {
+  switch(cmd.action) {
+    case 'intro':  showPhase('intro'); break;
+    case 'game':   showPhase('game'); loadQ(S.currentQ); break;
+    case 'start':  getAC(); startTimer(); break;
+    case 'stop':   stopTimer(); break;
+    case 'buzz_p1': buzz('p1'); break;
+    case 'buzz_p2': buzz('p2'); break;
+    case 'correct':
+      hideAnswer();
+      sfxCorrect(); flash('green');
+      const qc = QUESTIONS[S.currentQ];
+      const pts = qc?.is_final ? SHOW_CONFIG.points_bonus : SHOW_CONFIG.points_normal;
+      if (S.activeBuzzer) addScore(S.activeBuzzer, pts);
+      setText('wrong-lbl','WRONG!');
+      showToast('correct');
+      break;
+    case 'correct_p1':
+      hideAnswer();
+      sfxCorrect(); flash('green');
+      const qc1 = QUESTIONS[S.currentQ];
+      const pts1 = qc1?.is_final ? SHOW_CONFIG.points_bonus : SHOW_CONFIG.points_normal;
+      addScore('p1', pts1);
+      setText('wrong-lbl','WRONG!');
+      showToast('correct');
+      break;
+    case 'correct_p2':
+      hideAnswer();
+      sfxCorrect(); flash('green');
+      const qc2 = QUESTIONS[S.currentQ];
+      const pts2 = qc2?.is_final ? SHOW_CONFIG.points_bonus : SHOW_CONFIG.points_normal;
+      addScore('p2', pts2);
+      setText('wrong-lbl','WRONG!');
+      showToast('correct');
+      break;
+    case 'wrong':
+      sfxWrong(); flash('red');
+      setText('wrong-lbl','WRONG!');
+      showToast('wrong');
+      break;
+    case 'answer': hideToasts(); showAnswer(); break;
+    case 'next':
+      hideToasts(); hideAnswer(); clearActive();
+      setText('wrong-lbl','WRONG!');
+      if (S.currentQ < QUESTIONS.length-1) {
+        S.currentQ++;
+        loadQ(S.currentQ);
+        setTimeout(startTimer, 500);
+      }
+      break;
+    case 'winner': showWinner(); break;
+    case 'reset':
+      stopTimer();
+      S.scores={p1:0,p2:0}; S.currentQ=0;
+      setText('sc-p1','0'); setText('sc-p2','0');
+      setText('wrong-lbl','WRONG!');
+      showPhase('game'); loadQ(0);
+      break;
+    case 'set_score':
+      if (cmd.player && cmd.value !== undefined) {
+        S.scores[cmd.player] = parseInt(cmd.value) || 0;
+        const el = document.getElementById('sc-' + cmd.player);
+        if (el) {
+          el.textContent = S.scores[cmd.player];
+          el.classList.remove('bump');
+          void el.offsetWidth;
+          el.classList.add('bump');
+        }
+      }
+      break;
+    case 'set_q':
+      S.currentQ = parseInt(cmd.index)||0;
+      loadQ(S.currentQ); break;
+  }
+}
+
+// ────────────────────────────────────────────────
+// KEYBOARD SHORTCUTS
+// ────────────────────────────────────────────────
+document.addEventListener('keydown', e => {
+  const map = {
+    'i':'intro','g':'game','s':'start','x':'stop',
+    '1':'buzz_p1','2':'buzz_p2',
+    'q':'correct','w':'wrong','a':'answer',
+    'n':'next','f':'winner','r':'reset'
+  };
+  const k = e.key.toLowerCase();
+  if (map[k]) handle({action:map[k]});
+});
+
+// ────────────────────────────────────────────────
+// WEBSOCKET
+// ────────────────────────────────────────────────
+let ws;
+function connectWS() {
+  try {
+    ws = new WebSocket('ws://localhost:8765');
+    ws.onmessage = e => { try { handle(JSON.parse(e.data)); } catch(_){} };
+    ws.onclose = () => setTimeout(connectWS, 2000);
+  } catch(_){}
+}
+
+connectWS();
+init();
+</script>
+</body>
+</html>
