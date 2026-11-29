@@ -1,6 +1,5 @@
-import "@fontsource/marhey/700.css";
-import "@fontsource/mada/700.css";
-import "@fontsource/mada/800.css";
+import "@fontsource/el-messiri/600.css";
+import "@fontsource/el-messiri/700.css";
 import React, { useEffect, useMemo, useState } from "react";
 import { ThreeCanvas } from "@remotion/three";
 import { useThree } from "@react-three/fiber";
@@ -20,7 +19,7 @@ import {
 
 // Opening minute of the purification video in real 3D: tactile rounded objects,
 // studio light with cast shadows, a gradient studio wall and continuous
-// transformations (no hard cuts). Headlines in Marhey, numbers and text in Mada.
+// transformations (no hard cuts). All text in El Messiri.
 // Numbers are illustrative placeholders until the real portfolio figures arrive.
 
 export const HOOK3D_DURATION = 1800; // 60 s at 30 fps
@@ -37,8 +36,8 @@ const COL = {
   white: "#FFFFFF",
   pink: "#FCA5A5",
 };
-const HEAD = '"Marhey"';
-const BODY = '"Mada"';
+const HEAD = '"El Messiri"';
+const BODY = '"El Messiri"';
 const clamp = { extrapolateLeft: "clamp", extrapolateRight: "clamp" } as const;
 const ease = Easing.bezier(0.65, 0, 0.35, 1);
 const pop = (frame: number, fps: number, start: number, damping = 12) =>
@@ -106,7 +105,7 @@ const buildTextures = () => {
     ctx.textAlign = "right";
     ctx.textBaseline = "middle";
     ctx.fillStyle = COL.ink;
-    ctx.font = `800 140px ${BODY}`;
+    ctx.font = `700 140px ${BODY}`;
     ctx.fillText("توزيعات أرباح", W - 326, 196);
     ctx.textAlign = "left";
     ctx.fillStyle = COL.muted;
@@ -115,13 +114,13 @@ const buildTextures = () => {
     ctx.direction = "ltr";
     ctx.textAlign = "right";
     ctx.fillStyle = COL.green;
-    ctx.font = `800 400px ${BODY}`;
+    ctx.font = `700 400px ${BODY}`;
     const amount = "+3,450";
     ctx.fillText(amount, W - 120, 650);
     const aw = ctx.measureText(amount).width;
     ctx.direction = "rtl";
     ctx.fillStyle = COL.ink;
-    ctx.font = `800 170px ${BODY}`;
+    ctx.font = `700 170px ${BODY}`;
     ctx.fillText("ريال", W - 120 - aw - 60, 690);
   });
   const question = makeTexture(512, 1024, (ctx) => {
@@ -164,7 +163,7 @@ const buildTextures = () => {
         ctx.lineTo(356, 124);
         ctx.stroke();
       }
-      ctx.font = `800 118px ${BODY}`;
+      ctx.font = `700 118px ${BODY}`;
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
       ctx.direction = "rtl";
@@ -198,7 +197,7 @@ const buildTextures = () => {
     ctx.fillStyle = COL.pink;
     ctx.fillText("جزء من مصدر محرم", 10, 80);
   });
-  const pill = textLine(1600, 300, "3 سنوات بدون تطهير", `800 150px ${BODY}`, COL.white, false);
+  const pill = textLine(1600, 300, "3 سنوات بدون تطهير", `700 150px ${BODY}`, COL.white, false);
   const promise = (title: string, sub: string) =>
     makeTexture(2048, 320, (ctx) => {
       ctx.direction = "rtl";
@@ -219,7 +218,7 @@ const buildTextures = () => {
   const coinNum = (n: string) =>
     makeTexture(256, 256, (ctx) => {
       ctx.fillStyle = COL.ink;
-      ctx.font = `800 170px ${BODY}`;
+      ctx.font = `700 170px ${BODY}`;
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
       ctx.fillText(n, 128, 140);
@@ -234,19 +233,19 @@ const buildTextures = () => {
       ctx.font = `700 92px ${BODY}`;
       ctx.fillText(caption, 768, 200);
       ctx.direction = "ltr";
-      ctx.font = `800 400px ${BODY}`;
+      ctx.font = `700 400px ${BODY}`;
       const aw = ctx.measureText(amount).width;
-      ctx.font = `800 150px ${BODY}`;
+      ctx.font = `700 150px ${BODY}`;
       const rw = ctx.measureText("ريال").width;
       const total = aw + 50 + rw;
       const right = 768 + total / 2;
       ctx.textAlign = "right";
       ctx.fillStyle = color;
-      ctx.font = `800 400px ${BODY}`;
+      ctx.font = `700 400px ${BODY}`;
       ctx.fillText(amount, right, 600);
       ctx.direction = "rtl";
       ctx.fillStyle = COL.ink;
-      ctx.font = `800 150px ${BODY}`;
+      ctx.font = `700 150px ${BODY}`;
       ctx.fillText("ريال", right - aw - 50, 650);
     });
   const calcA = calc("نصيب السهم من الدخل المحرم", "87", COL.ink);
@@ -255,7 +254,7 @@ const buildTextures = () => {
   const q2 = textLine(2600, 340, "أو حتى ربح البيع؟", `700 190px ${HEAD}`, COL.pink);
   const times9 = makeTexture(512, 512, (ctx) => {
     ctx.fillStyle = COL.ink;
-    ctx.font = `800 250px ${BODY}`;
+    ctx.font = `700 250px ${BODY}`;
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
     ctx.direction = "ltr";
@@ -729,7 +728,7 @@ const Overlay: React.FC = () => {
             bottom: 44,
             textAlign: "center",
             color: COL.white,
-            fontFamily: "Mada, sans-serif",
+            fontFamily: "'El Messiri', sans-serif",
             fontWeight: 700,
             fontSize: 40,
             lineHeight: 1.45,
@@ -751,7 +750,7 @@ const Overlay: React.FC = () => {
           borderRadius: 18,
           background: "rgba(255,255,255,0.14)",
           color: "rgba(255,255,255,0.8)",
-          fontFamily: "Mada, sans-serif",
+          fontFamily: "'El Messiri', sans-serif",
           fontWeight: 700,
           fontSize: 24,
         }}
@@ -764,13 +763,13 @@ const Overlay: React.FC = () => {
 
 export const PurificationHook3D: React.FC = () => {
   const { width, height } = useVideoConfig();
-  const [handle] = useState(() => delayRender("Loading Marhey and Mada"));
+  const [handle] = useState(() => delayRender("Loading El Messiri"));
   const [tex, setTex] = useState<Tex | null>(null);
   useEffect(() => {
     const sample = "توزيعات أرباح الآن ريال مو كلها لك؟ نقي مختلط من 10 نفحص نحسب الجدول هل يكفي ×9 +3,450 ÷";
     Promise.all([
       document.fonts.load(`700 100px ${HEAD}`, sample),
-      document.fonts.load(`800 100px ${BODY}`, sample),
+      document.fonts.load(`700 100px ${BODY}`, sample),
       document.fonts.load(`700 100px ${BODY}`, sample),
     ])
       .catch(() => undefined)
