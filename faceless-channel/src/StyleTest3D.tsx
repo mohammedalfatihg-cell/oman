@@ -1,5 +1,13 @@
 import "@fontsource/readex-pro/600.css";
 import "@fontsource/readex-pro/700.css";
+import "@fontsource/almarai/700.css";
+import "@fontsource/almarai/800.css";
+import "@fontsource/noto-kufi-arabic/700.css";
+import "@fontsource/noto-kufi-arabic/800.css";
+import "@fontsource/ibm-plex-sans-arabic/600.css";
+import "@fontsource/ibm-plex-sans-arabic/700.css";
+import "@fontsource/baloo-bhaijaan-2/700.css";
+import "@fontsource/baloo-bhaijaan-2/800.css";
 import React, { useEffect, useMemo, useState } from "react";
 import { ThreeCanvas } from "@remotion/three";
 import { useThree } from "@react-three/fiber";
@@ -35,7 +43,7 @@ const COL = {
   sky: "#8FB3E8",
   white: "#FFFFFF",
 };
-const FONT = '"Readex Pro"';
+export const DEFAULT_FONT = "Almarai";
 const clamp = { extrapolateLeft: "clamp", extrapolateRight: "clamp" } as const;
 const ease = Easing.bezier(0.65, 0, 0.35, 1);
 
@@ -43,7 +51,7 @@ const pop = (frame: number, fps: number, start: number, damping = 12) =>
   spring({ frame: frame - start, fps, config: { damping, stiffness: 120, mass: 0.9 } });
 
 // ---------- canvas textures (Arabic shaping is done by the browser) ----------
-const makeTexture = (w: number, h: number, draw: (ctx: CanvasRenderingContext2D) => void) => {
+const makeTexture = (w: number, h: number, draw: (ctx: CanvasRenderingContext2D) => void, mip = true) => {
   const c = document.createElement("canvas");
   c.width = w;
   c.height = h;
@@ -51,7 +59,11 @@ const makeTexture = (w: number, h: number, draw: (ctx: CanvasRenderingContext2D)
   draw(ctx);
   const t = new THREE.CanvasTexture(c);
   t.colorSpace = THREE.SRGBColorSpace;
-  t.anisotropy = 8;
+  t.anisotropy = 16;
+  if (!mip) {
+    t.generateMipmaps = false;
+    t.minFilter = THREE.LinearFilter;
+  }
   return t;
 };
 
@@ -60,9 +72,10 @@ const roundRect = (ctx: CanvasRenderingContext2D, x: number, y: number, w: numbe
   ctx.roundRect(x, y, w, h, r);
 };
 
-const useTextures = (ready: boolean) =>
+const useTextures = (ready: boolean, font: string) =>
   useMemo(() => {
     if (!ready) return null;
+    const FONT = `"${font}"`;
     const card = makeTexture(2048, 1010, (ctx) => {
       const W = 2048;
       // app icon
@@ -83,28 +96,28 @@ const useTextures = (ready: boolean) =>
       ctx.textAlign = "right";
       ctx.textBaseline = "middle";
       ctx.fillStyle = COL.ink;
-      ctx.font = `600 104px ${FONT}`;
-      ctx.fillText("توزيعات أرباح", W - 130 - 150 - 46, 188);
+      ctx.font = `800 140px ${FONT}`;
+      ctx.fillText("توزيعات أرباح", W - 130 - 150 - 46, 192);
       ctx.textAlign = "left";
       ctx.fillStyle = COL.muted;
-      ctx.font = `600 70px ${FONT}`;
-      ctx.fillText("الآن", 130, 188);
+      ctx.font = `700 96px ${FONT}`;
+      ctx.fillText("الآن", 130, 192);
       // amount
       ctx.direction = "ltr";
       ctx.textAlign = "right";
       ctx.fillStyle = COL.green;
-      ctx.font = `700 360px ${FONT}`;
+      ctx.font = `800 380px ${FONT}`;
       const amount = "+3,450";
       ctx.fillText(amount, W - 120, 640);
       const aw = ctx.measureText(amount).width;
       ctx.direction = "rtl";
       ctx.fillStyle = COL.ink;
-      ctx.font = `600 150px ${FONT}`;
+      ctx.font = `800 170px ${FONT}`;
       ctx.fillText("ريال", W - 120 - aw - 60, 690);
-    });
+    }, false);
     const question = makeTexture(512, 1024, (ctx) => {
       ctx.fillStyle = COL.white;
-      ctx.font = `700 560px ${FONT}`;
+      ctx.font = `800 560px ${FONT}`;
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
       ctx.direction = "rtl";
@@ -112,7 +125,7 @@ const useTextures = (ready: boolean) =>
     });
     const headline = makeTexture(2400, 360, (ctx) => {
       ctx.fillStyle = COL.white;
-      ctx.font = `700 230px ${FONT}`;
+      ctx.font = `800 240px ${FONT}`;
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
       ctx.direction = "rtl";
@@ -120,7 +133,7 @@ const useTextures = (ready: boolean) =>
       ctx.shadowBlur = 30;
       ctx.shadowOffsetY = 10;
       ctx.fillText("مو كلها لك؟", 1200, 190);
-    });
+    }, false);
     const tileFront = makeTexture(512, 512, (ctx) => {
       ctx.fillStyle = "rgba(15,42,74,0.13)";
       roundRect(ctx, 156, 200, 200, 34, 17);
@@ -152,11 +165,11 @@ const useTextures = (ready: boolean) =>
           ctx.lineTo(356, 128);
           ctx.stroke();
         }
-        ctx.font = `700 92px ${FONT}`;
+        ctx.font = `800 118px ${FONT}`;
         ctx.textAlign = "center";
         ctx.textBaseline = "middle";
         ctx.direction = "rtl";
-        ctx.fillText(mixed ? "مختلط" : "نقي", 256, 408);
+        ctx.fillText(mixed ? "مختلط" : "نقي", 256, 412);
       });
     const wall = makeTexture(1024, 576, (ctx) => {
       const g = ctx.createRadialGradient(512, 250, 40, 512, 300, 640);
@@ -167,7 +180,7 @@ const useTextures = (ready: boolean) =>
       ctx.fillRect(0, 0, 1024, 576);
     });
     return { card, question, headline, tileFront, wall, pure: tileBack(false), mixed: tileBack(true) };
-  }, [ready]);
+  }, [ready, font]);
 
 // ---------- geometry helpers ----------
 const roundedBox = (w: number, h: number, d: number, r: number) => new RoundedBoxGeometry(w, h, d, 5, r);
@@ -222,7 +235,7 @@ const DividendCard: React.FC<{ tex: NonNullable<ReturnType<typeof useTextures>> 
       </mesh>
       <mesh position={[BODY_X, 0, CARD.d / 2 + 0.002]}>
         <planeGeometry args={[BODY_W - 0.1, (BODY_W - 0.1) * (1010 / 2048)]} />
-        <meshStandardMaterial map={tex.card} transparent opacity={textO} roughness={0.6} />
+        <meshBasicMaterial map={tex.card} transparent opacity={textO} toneMapped={false} />
       </mesh>
       {/* stub hinge group */}
       <group
@@ -235,7 +248,7 @@ const DividendCard: React.FC<{ tex: NonNullable<ReturnType<typeof useTextures>> 
           </mesh>
           <mesh position={[0, 0, CARD.d / 2 + 0.002]}>
             <planeGeometry args={[0.72, 1.44]} />
-            <meshStandardMaterial map={tex.question} transparent opacity={red} roughness={0.6} />
+            <meshBasicMaterial map={tex.question} transparent opacity={red} toneMapped={false} />
           </mesh>
         </group>
       </group>
@@ -279,7 +292,7 @@ const Tile: React.FC<{ i: number; tex: NonNullable<ReturnType<typeof useTextures
       </mesh>
       <mesh position={[0, 0, -TILE.d / 2 - 0.002]} rotation={[Math.PI, 0, 0]}>
         <planeGeometry args={[0.98, 0.98]} />
-        <meshStandardMaterial map={mixed ? tex.mixed : tex.pure} transparent roughness={0.5} />
+        <meshBasicMaterial map={mixed ? tex.mixed : tex.pure} transparent toneMapped={false} />
       </mesh>
     </group>
   );
@@ -367,17 +380,17 @@ const Scene: React.FC<{ tex: NonNullable<ReturnType<typeof useTextures>> }> = ({
   );
 };
 
-export const StyleTest3D: React.FC = () => {
+export const StyleTest3D: React.FC<{ font?: string }> = ({ font = DEFAULT_FONT }) => {
   const { width, height } = useVideoConfig();
   const [handle] = useState(() => delayRender("Loading Readex Pro"));
   const [ready, setReady] = useState(false);
   useEffect(() => {
     const sample = "توزيعات أرباح الآن ريال مو كلها لك؟ نقي مختلط +3,450";
-    Promise.all([document.fonts.load(`700 100px ${FONT}`, sample), document.fonts.load(`600 100px ${FONT}`, sample)])
+    Promise.all([document.fonts.load(`800 100px "${font}"`, sample), document.fonts.load(`700 100px "${font}"`, sample)])
       .then(() => setReady(true))
       .catch(() => setReady(true));
-  }, []);
-  const tex = useTextures(ready);
+  }, [font]);
+  const tex = useTextures(ready, font);
   useEffect(() => {
     if (tex) continueRender(handle);
   }, [tex, handle]);
